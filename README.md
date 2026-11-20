@@ -1,5 +1,9 @@
 # Traverse
 
+<!-- project-family:start -->
+> **Project family:** [Developer Tools & Extensions](https://github.com/alvarovillalbaa#developer-tools-and-extensions) · **Area:** Testing
+<!-- project-family:end -->
+
 Browser journeys in Vitest, with exact checks and optional agent steps.
 
 **Verified core web profile.** Traverse has [45 passing core checks](docs/results/2026/10-31/local-checks.md)
