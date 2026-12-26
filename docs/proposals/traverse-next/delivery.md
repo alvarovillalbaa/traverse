@@ -21,17 +21,24 @@ PR for equivalent work when available. Q numbers refer to the
 
 ### T01 integration checklist
 
-The estimate starts at the pinned web profile. Apply these rules to any
-cross-layer work available at implementation time. The names below describe
-integration points to look for, without assuming release or acceptance.
+The [parallel cross-layer preview at 5a64638](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/docs/cross-layer.md)
+already has useful building blocks. Its [acceptance note](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/docs/acceptance.md)
+records syntax and import checks, with 33 new cases awaiting execution at that
+revision. Treat this as a source inventory. Check the latest integrated revision
+and proof before costing the remaining work or relying on the new exports.
 
-| If already available | Reuse it for | Remaining work to evaluate |
+| Inspected preview | Reuse it for | Remaining work to evaluate |
 | --- | --- | --- |
-| Independent Vitest registration such as `defineBehavior` | One native test per layer, including existing layer suffix filters | Associate the reviewed key by explicit mapping. Keep `caseName` optional for handwritten tests. Never register the same check twice. |
-| Typed `traverse` steps and per-attempt traces | T07 and T11 execution, limits, original errors and cleanup | Add attempt identity outside the existing trace. Prove cancellation and mixed workflows. Avoid a second scheduler. |
-| `createApi` and `contract` | T02 and T08 handler, status and response checks | Add loopback wire proof, independent expected results, negative cases and application invariants. |
-| Terminal and HTML trace renderers | T04 and T13 display and safe rendering | Add a separate projection for final verdicts, required checks and reproducibility. Group by reviewed identity, never just display name. |
-| Checklist examples | T02 control behavior and isolated input | Keep the socket-free path. Add a real HTTP and browser fixture and two deliberate faults in a new directory. |
+| [`defineBehavior`](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/src/vitest.js) | One native test per layer, including existing layer suffix filters | Associate the reviewed key by explicit mapping. Keep `caseName` optional for handwritten tests. Never register the same check twice. |
+| [Typed workflows and traces](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/src/traverse.js) | T07 and T11 execution, limits, original errors and cleanup | Add attempt identity outside the existing trace. Prove cancellation and mixed workflows. Avoid a second scheduler. |
+| [`createApi`](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/src/api.js) and [`contract`](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/src/contract.js) | T02 and T08 handler, status and response checks | Add loopback wire proof, independent expected results, negative cases and application invariants. |
+| [Trace matrix and renderers](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/src/report.js#L138-L156) | T04 and T13 display and safe rendering | Keep the existing step counts. Add a separate view of final host verdicts by reviewed identity. A step count grouped by display name cannot establish coverage. |
+| [Socket-free serializer fault](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/examples/review.mjs) and [Vitest example](https://github.com/alvarovillalbaa/traverse/blob/5a646384e4d9d94984583ba830b84e7ac7a5bdc0/examples/behavior.test.ts) | T02 control behavior and isolated input | Keep the existing reproduction. Extend the same fault to a real loopback server and browser. Add a disconnected-click control in the new consumer. |
+
+If this preview is adopted, **the first new deliverable is the host-final
+comparison for three independently registered checks**. Retain the current
+trace report for step debugging. Run the pilot against both ordinary Vitest
+and the trace report where available, reporting each comparison separately.
 
 ## Reproduce one failure faster
 

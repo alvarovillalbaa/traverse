@@ -4,8 +4,10 @@
 
 For review against [Traverse at b0e2567](https://github.com/alvarovillalbaa/traverse/tree/b0e2567e20bb0fbf94e89b7a98ce2a645843c313).
 The [current contract](../../spec.md), [web API](../../architecture.md) and
-[candidate](../../results/2026/11-13/package-delivery.md) still apply. All new APIs,
-examples, targets and schedules below are proposals.
+[candidate](../../results/2026/11-13/package-delivery.md) still apply. The
+[parallel source preview](delivery.md#t01-integration-checklist) already covers
+parts of this plan. Reuse those pieces where they qualify. The roadmap and
+measurements below describe intended outcomes.
 
 **Give an existing Vitest suite a map of the product behaviors it checks.**
 A developer can follow a failed browser journey down to a fast, reproducible
