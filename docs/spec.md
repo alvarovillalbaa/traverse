@@ -1,6 +1,15 @@
 # Traverse: owning product contract
 
-Last updated: 2026-10-28
+## Cross-layer source preview · 26 December 2026
+
+Support a single behavior at the function, service, API and UI layers.
+Developers and QA engineers can reproduce a failure without a browser or model
+when the failing boundary is in code or HTTP. Reuse typed expectations across
+independent Vitest tests and share redacted traces with reviewers. Keep the
+existing session API, executor policy and historical release intact.
+The [source guide](cross-layer.md) defines the new surface and verification scope.
+
+## Original web brief · 28 October 2026
 
 The [Notion test brief](https://app.notion.com/p/406a1ee8bd0680c29ec6f7e04b2c0065)
 contains two requirements: a testing framework complementary to Vitest, similar

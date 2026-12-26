@@ -7,6 +7,7 @@ export const ERROR_CODES = Object.freeze([
   "agent_step_limit", "step_limit", "operation_in_progress", "step_inactive", "session_closed",
   "session_cancelled", "session_timeout", "step_timeout", "cleanup_timeout", "cleanup_failed",
   "incomplete_work", "replay_diverged", "evidence_failed", "internal_error",
+  "api_failed", "response_too_large", "invalid_json", "unexpected_status", "step_failed",
 ]);
 const codes = new Set(ERROR_CODES);
 
@@ -55,6 +56,13 @@ export function record(value, allowed, required, code = "invalid_options") {
 
 export function text(value, maximum, code, empty = false) {
   if (typeof value !== "string" || value.length > maximum || (!empty && !value.trim())) throw new TraverseError(code);
+  return value;
+}
+
+// Labels are authored report content. Reject controls that could obscure terminal output.
+export function label(value) {
+  text(value, 96, "invalid_options");
+  if (/[\p{Cc}\p{Cs}\p{Bidi_Control}\u2028\u2029]/u.test(value)) throw new TraverseError("invalid_options");
   return value;
 }
 

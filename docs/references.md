@@ -1,6 +1,18 @@
 # Primary integration sources
 
-Last updated: 2026-11-12
+## Cross-layer design · 26 December 2026
+
+Reviewed [e2e at 7544198](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/README.md),
+including its [request fixture](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/docs/api-testing.mdx),
+[standalone automation](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/docs/core.mdx)
+and [cache behavior](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/docs/cache.mdx).
+The reference already covers deterministic HTTP. Traverse focuses on linking
+the same expectation across independently runnable layers in an existing
+test suite. Its offline report links to failing steps by layer.
+It preserves the original memory-only UI replay policy and never turns a
+service check into a replay qualification.
+
+## Web profile sources · 12 November 2026
 
 The team inspected these official sources without cloning repositories or
 installing dependencies. Reference behavior informs the implementation; it is

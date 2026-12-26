@@ -1,5 +1,25 @@
-import { TraverseError, record } from './protocol.js';
+import { TraverseError, label, record } from './protocol.js';
 import { openSession } from './session.js';
+import { traverse } from './traverse.js';
+
+/** Register independent, filterable tests. Vitest still owns scheduling and verdicts. */
+export function defineBehavior(test, name, checks, options = {}) {
+  label(name);
+  const layers = ['unit', 'integration', 'api', 'ui'];
+  record(checks, layers, []);
+  const entries = Object.entries(checks);
+  if (typeof test !== 'function' || !entries.length || entries.some(([, check]) => typeof check !== 'function')) {
+    throw new TraverseError('invalid_options');
+  }
+  record(options, ['timeoutMs', 'stepTimeoutMs', 'api', 'ui', 'onTrace'], []);
+  for (const [layer, check] of entries) {
+    test(`${name} [${layer}]`, async ({ signal }) => {
+      await traverse(name, async steps => {
+        await steps[layer](name, check);
+      }, { ...options, signal });
+    });
+  }
+}
 
 function isSignal(value) {
   return value === undefined || (value !== null && typeof value.aborted === 'boolean'

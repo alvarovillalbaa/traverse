@@ -1,6 +1,23 @@
 # Acceptance status
 
-Last updated: 2026-11-12
+## Cross-layer source preview · 26 December 2026
+
+The [new checks and example](cross-layer.md#verification) have their own scope.
+The historical receipts below cover their pinned revisions only. They do
+not qualify the current source, its new exports or a new release.
+
+On Node 24.24.0 the source checker parsed 32 JavaScript files and one inline
+script and checked local references. All five package entry points imported
+from this checkout. Node parsed the eight declarations, the new Vitest
+example and the cross-layer type consumer using `stripTypeScriptTypes`.
+This is a syntax check only.
+
+There are 33 new Node cases across contracts (6), HTTP (9), workflow and
+host behavior (12), and reporting (6). Runtime execution is pending. The
+new Vitest binding, browser integration, demo outputs and strict consumer
+types also remain unverified. No package was published.
+
+## Web profile · 12 November 2026
 
 The [owning brief](spec.md) requires a working companion, not only authored
 contracts. The [45-case receipt](results/2026/10-31/local-checks.md) records
