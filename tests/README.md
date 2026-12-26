@@ -1,5 +1,11 @@
 # Traverse check boundaries
 
+The [source preview](../docs/cross-layer.md#verification) adds separate
+contract, HTTP, workflow and report suites. Its authored host and driver
+callbacks exercise adapter boundaries. A real Vitest run, real Playwright
+run and strict typecheck remain distinct scopes. The counts below refer
+to the historical web profile.
+
 The 45 `unit/` cases use authored T2 drivers and host callbacks. Their separate
 approval scope is [local-checks.md](../docs/proposals/local-checks.md).
 
