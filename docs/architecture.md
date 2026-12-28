@@ -1,6 +1,16 @@
 # Runtime and adapter contract
 
-Last updated: 2026-11-12
+## Cross-layer extension · 26 December 2026
+
+`defineBehavior` registers each layer as a separate consumer test. Each test
+uses `traverse`, also callable directly for a sequential workflow. A step
+receives a child abort signal. The API adapter owns bounded request/response
+handling. Only a UI step calls `openSession`, and the session retains sole
+ownership of its driver and replay decisions. Contracts project typed subsets
+without retaining observed values in evidence. Renderers consume traces
+without importing the driver, Vitest or any executor. See [the guide](cross-layer.md).
+
+## Original web profile · 12 November 2026
 
 This is the implementation contract for the initial web profile. Original
 source belongs in `src/`; public declarations in `types/`; authored T2 fixtures

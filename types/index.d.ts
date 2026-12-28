@@ -84,6 +84,14 @@ export interface Session {
   evidence(): SessionEvidence;
   close(): Promise<void>;
 }
-export class TraverseError extends Error { readonly code: string; constructor(code: string) }
+export class TraverseError extends Error {
+  readonly code: string;
+  /** Present on a direct contract mismatch. Contains only authored fields and array indexes. */
+  readonly path?: string;
+  constructor(code: string);
+}
 export function openSession(options: SessionOptions): Promise<Session>;
 export function createMemoryReplayStore(): ReplayStore;
+export * from './traverse.js';
+export * from './api.js';
+export * from './contract.js';

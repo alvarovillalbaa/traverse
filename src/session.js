@@ -3,6 +3,7 @@ import {
   validateAssertion, validateObservation,
 } from "./protocol.js";
 import { replayIdentity, replayFingerprint, validateReplayRecord } from "./replay.js";
+import { refreshDeadline } from "./deadline.js";
 
 function limit(value, fallback, maximum) {
   const result = value === undefined ? fallback : value;
@@ -141,6 +142,7 @@ export async function openSession(options) {
   };
   const setupDeadline = performance.now() + configuration.stepTimeoutMs;
   const expireSetup = () => {
+    refreshDeadline(callerSignal);
     if (performance.now() >= sessionDeadline) stop("session_timeout");
     else if (performance.now() >= setupDeadline) stop("step_timeout");
   };
@@ -173,6 +175,7 @@ export async function openSession(options) {
   }
 
   const ensure = () => {
+    refreshDeadline(callerSignal);
     if (performance.now() >= sessionDeadline) stop("session_timeout");
     if (terminal) throw new TraverseError(terminal);
   };

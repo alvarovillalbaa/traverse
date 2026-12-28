@@ -1,7 +1,7 @@
 {
   "name": "@alvarovillalbaa/traverse",
   "version": "0.2.0",
-  "description": "Isolated browser journeys, exact checks and optional agent steps for Vitest.",
+  "description": "Trace unit, integration, API and browser checks in Vitest and Node.js. Optional agent steps.",
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=24" },
@@ -9,9 +9,10 @@
     ".": { "types": "./types/index.d.ts", "import": "./src/index.js" },
     "./playwright": { "types": "./types/playwright.d.ts", "import": "./src/playwright.js" },
     "./vitest": { "types": "./types/vitest.d.ts", "import": "./src/vitest.js" },
-    "./openai": { "types": "./types/openai.d.ts", "import": "./src/openai.js" }
+    "./openai": { "types": "./types/openai.d.ts", "import": "./src/openai.js" },
+    "./report": { "types": "./types/report.d.ts", "import": "./src/report.js" }
   },
-  "files": ["src", "types", "examples", "scripts/check.mjs", "docs/spec.md", "docs/architecture.md", "docs/references.md", "docs/acceptance.md", "AGENTS.md", "README.md", "LICENSE"],
+  "files": ["src", "types", "examples", "scripts/check.mjs", "docs/spec.md", "docs/architecture.md", "docs/cross-layer.md", "docs/references.md", "docs/acceptance.md", "AGENTS.md", "README.md", "LICENSE"],
   "scripts": {
     "check": "node scripts/check.mjs"
   },

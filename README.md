@@ -4,7 +4,59 @@
 > **Project family:** [Developer Tools & Extensions](https://github.com/alvarovillalbaa#developer-tools-and-extensions) · **Area:** Testing
 <!-- project-family:end -->
 
-Browser journeys in Vitest, with exact checks and optional agent steps.
+**Test one behavior at several layers and see where it breaks.** Run a rule in
+memory, check a service or HTTP response, or drive a browser. Use ordinary
+assertions and one shared contract. Vitest owns the tests. The same operations
+also work in a Node script, with no model or browser required for non-UI checks.
+
+## Try a regression in under a minute
+
+From this source checkout with Node.js 24+, run the [checklist demo](examples/review.mjs).
+It needs no install, network, browser or keys.
+
+```sh
+node examples/review.mjs
+node examples/review.mjs --broken --html > review.html
+```
+
+The second command is designed to exit with **1**. Open `review.html` locally.
+The injected bug leaves HTTP status 200 intact while the serializer returns
+`pending`. The report links the failing API step to the `$.state` mismatch.
+
+| Expected demo result | Unit | Integration | API | UI |
+| --- | --- | --- | --- | --- |
+| Review a pending checklist | Pass | Pass | Fail at `$.state` | Unobserved |
+
+## One behavior, independent Vitest tests
+
+```ts
+import { test } from 'vitest';
+import { contract } from '@alvarovillalbaa/traverse';
+import { defineBehavior } from '@alvarovillalbaa/traverse/vitest';
+import { review, handler } from './app';
+
+const reviewed = contract({ id: 1, state: 'reviewed' });
+
+defineBehavior(test, 'Review a pending checklist', {
+  unit: () => reviewed.check(review(1)),
+  async api(request) {
+    const response = await request('/review/1', { method: 'POST' });
+    response.expectStatus(200);
+    reviewed.check(response.json());
+  },
+}, { api: { baseURL: 'https://checklist.invalid/', fetch: handler } });
+```
+
+Each layer gets its own test. Use `-t '\[api\]$'` with Vitest to isolate API checks.
+Use [the self-contained Vitest example](examples/behavior.test.ts) or
+[combine steps in one workflow](docs/cross-layer.md) when a later operation
+needs an earlier result. The guide covers typed contracts, explicit HTTP
+transport, cancellation, optional UI sessions, JSON and offline HTML reports.
+
+**Source preview.** These additions are available in this checkout only.
+The existing GitHub candidate below covers the earlier browser API.
+
+## Browser package and verification history
 
 **Verified core web profile.** Traverse has [45 passing core checks](docs/results/2026/10-31/local-checks.md)
 and [17 accepted installed-consumer contracts](docs/results/2026/10-31/consumer-checks.md),
@@ -17,13 +69,13 @@ The optional 0.2.0 OpenAI executor also has [26 unit passes, two real Chromium
 passes and a scoped installed type check](docs/results/2026/11-12/openai-checks.md),
 using authored Responses decisions without live model calls.
 
-Traverse uses your existing Vitest and Playwright installations. It creates one
+The web adapter uses your existing Vitest and Playwright installations. It creates one
 fresh browser context per session, bounds operations and cleans up that context.
 Vitest keeps collection, retries, test verdicts and reporting. No model, account,
 browser launch, package installation, telemetry or cloud service is discovered
 or started by the library.
 
-## Use in an existing test project
+### Use the browser candidate in an existing project
 
 Node.js 24+; consumer-supplied Vitest 4 and Playwright 1.57 APIs are the inspected
 integration profile. Install the source package into your existing test project
@@ -213,18 +265,18 @@ TypeScript 5.9.3. Its seventeen contracts comprise three lifecycle passes, six
 validated intentional failures and eight browser passes. Reproduce it using
 the receipt's immutable source `6364d80c6bd8ba14c0afdc4c2e87769e993e7b09`;
 the consumer controller verifies that revision's frozen fingerprints and lock.
-The 0.2.0 optional adapter has its own focused scope; the existing core modules,
-declarations and historical case bodies retain their checked bytes. Model quality and
-authenticated services require separate qualification.
+The 0.2.0 optional adapter has its own focused scope. Historical evidence applies to
+the recorded revisions. See [the source preview checks](docs/cross-layer.md#verification)
+for the distinct scope here.
 
 ## Files and provenance
 
-- `src/session.js`, `src/replay.js`, `src/protocol.js`: session, executor and verified replay.
-- `src/playwright.js`, `src/vitest.js`: explicit real-driver and host-runner integration.
-- `types/`: dependency-free structural declarations.
-- `examples/`: authored app and complete consumer example.
-- `tests/unit/`: authored T2 contract fixtures with recorded 45-case results.
+- `src/traverse.js` orchestrates steps. `src/contract.js` and `src/api.js` also work independently.
+- `src/report.js` renders trace data locally.
+- `src/session.js` and `src/replay.js` handle browser sessions and verified replay.
+- `src/playwright.js` and `src/vitest.js` integrate with consumer tools.
+- `types/`, `examples/` and `tests/unit/` contain declarations, examples and contract tests.
 
-The design is informed by [tester-army/e2e](https://github.com/tester-army/e2e),
-identified by Alvaro, and official [Vitest/Playwright contracts](docs/references.md).
+The design draws on [e2e-inc/e2e](https://github.com/e2e-inc/e2e)
+and the [Vitest and Playwright contracts](docs/references.md).
 Implementation and examples are original. MIT licensed.
