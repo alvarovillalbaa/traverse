@@ -278,5 +278,7 @@ for the distinct scope here.
 - `types/`, `examples/` and `tests/unit/` contain declarations, examples and contract tests.
 
 The design draws on [e2e-inc/e2e](https://github.com/e2e-inc/e2e)
-and the [Vitest and Playwright contracts](docs/references.md).
+and the [Vitest and Playwright contracts](REFERENCES.md).
 Implementation and examples are original. MIT licensed.
+
+[References](REFERENCES.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)

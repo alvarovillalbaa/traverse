@@ -1,6 +1,10 @@
-# Primary integration sources
+# References
 
-## Cross-layer design · 26 December 2026
+[Overview](README.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)
+
+## Primary integration sources
+
+### Cross-layer design · 26 December 2026
 
 Reviewed [e2e at 7544198](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/README.md),
 including its [request fixture](https://github.com/e2e-inc/e2e/blob/7544198e0ed4e180fe2d71d16f683b2d973070e1/docs/api-testing.mdx),
@@ -40,3 +44,13 @@ locator document has blob `042c08bb99a8e6d2ed75b0909adae33547713acb`.
 The adapter does not claim a network allowlist: navigation may already have
 made a request before its current-URL check; Playwright routing alone does not
 cover every redirect or Service Worker request.
+
+## Evidence and evaluation
+
+- [Acceptance status](docs/acceptance.md)
+
+## Product and architecture
+
+- [Runtime and adapter contract](docs/architecture.md)
+- [Find the smallest failing check](docs/cross-layer.md)
+- [Traverse: owning product contract](docs/spec.md)
