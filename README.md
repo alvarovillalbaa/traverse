@@ -9,6 +9,22 @@ memory, check a service or HTTP response, or drive a browser. Use ordinary
 assertions and one shared contract. Vitest owns the tests. The same operations
 also work in a Node script, with no model or browser required for non-UI checks.
 
+**HTTP 200. Still pending?** Follow a regression from the review rule to the response serializer.
+
+[![Three independent checks show a passing rule and service, an API mismatch at $.state and an unobserved UI](docs/launch/preview.png)](docs/launch/index.html)
+
+**[Open the offline demo](docs/launch/index.html)** · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five use cases](docs/launch/use-cases.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+On GitHub, use **Download raw file** on the demo and open the saved HTML in a browser. No sign-in, API key or server required. Select each check, then switch to **Correct API**. The file illustrates the source example with synthetic data. It does not launch Vitest or Playwright.
+
+**Run the actual cross-layer example** from the source checkout with Node.js 24+. No install required. See the [browser candidate](#use-the-browser-candidate-in-an-existing-project) for the earlier, separately versioned package.
+
+```sh
+node examples/review.mjs
+```
+
+---
+
 ## Try a regression in under a minute
 
 From this source checkout with Node.js 24+, run the [checklist demo](examples/review.mjs).
