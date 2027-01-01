@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Traverse · HTTP 200. Still pending?</title>
+<style>
+:root{--accent:#3848b7;--soft:color-mix(in srgb,var(--accent) 9%,white);--ink:#17202b;--muted:#526171;--line:#d5dde5;--bad:#aa361b;--good:#117053}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f7fa;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:28px 0}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.7px;display:flex;align-items:center;gap:11px}
+.brand svg{height:36px;width:36px;background:var(--accent);border-radius:11px}
+header small{color:var(--accent)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.046em;line-height:1.13}
+h2{font-size:22px;letter-spacing:-.03em}
+p{color:var(--muted)}
+main>p{margin:8px 0 24px;font-size:17px}
+small,.mono,code{font:14px/1.5 ui-monospace,Consolas,monospace}
+small{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600;color:var(--muted)}
+.bench{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+section,aside{min-width:0;background:white;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:0 5px 16px #2c456805}
+aside{background:#152234;color:white;border-color:transparent}
+aside p,aside small{color:#c0cfdd}
+aside h2{font-size:30px;margin:6px 0 9px}
+button,input,select{font:inherit}
+button,select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;border-radius:9px;font-weight:600;cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ec9211;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+.actions{justify-content:flex-start;gap:9px}
+input{accent-color:var(--accent)}
+footer{margin-top:18px;font-size:14px;color:var(--muted)}
+@media(max-width:850px){.bench{grid-template-columns:1fr}section,aside{padding:18px}main{padding-top:16px}header{margin-bottom:18px}}
+.layer{display:grid;grid-template-columns:38px 1fr auto;align-items:center;text-align:left;width:100%;margin-top:11px;padding:13px;border-radius:12px}
+.layer[aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 4px 0 var(--accent)}
+.layer small{letter-spacing:0;text-transform:none;font-weight:400;font-size:13px}
+.layer span:last-child{font-size:14px;color:var(--good)}
+.layer span[data-failed=true]:last-child{color:var(--bad)}
+.layer:last-child span:last-child{color:var(--muted)}
+.layer b{color:var(--accent);font:16px monospace}
+#diagnostic{color:#ffb49a}
+#diagnostic[data-pass=true]{color:#87e8cb}
+.box{margin:18px 0;background:#233247;border:1px solid #405068;border-radius:11px;padding:15px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.75}
+#tip{min-height:48px}
+aside .actions{margin-top:18px}
+aside button{font-size:14px;padding:9px 13px;background:transparent;color:#fff;border-color:#637286}
+aside button[aria-pressed=true]{background:#e2e8ff;color:#203398;border-color:#e2e8ff}
+@media(max-width:500px){.layer{grid-template-columns:1fr auto;padding:10px}.layer b{display:none}.layer small{grid-column:span 2}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12l11-6 11 6-11 6zM7 18l11 6 11-6M7 24l11 6 11-6"/></svg>Traverse</div>
+<small>Offline demo &nbsp; / &nbsp; Source preview</small>
+</header>
+<h1>HTTP 200. Still pending?</h1>
+<p>Review a checklist twice. Inspect each layer against the same contract, then change the response.</p>
+<div class="bench">
+<section>
+<div class="row"><h2>Review a pending checklist</h2><small id="score"></small></div>
+<button class="layer" id="unit"><b>01</b><span>Unit<small>Change the state</small></span><span>Pass</span></button>
+<button class="layer" id="service"><b>02</b><span>Integration<small>Emit one event across two requests</small></span><span>Pass</span></button>
+<button class="layer" id="api"><b>03</b><span>API<small>POST /review/1</small></span><span id="status"></span></button>
+<button class="layer" id="ui"><b>04</b><span>UI<small>No browser session</small></span><span>Unobserved</span></button>
+</section>
+<aside aria-live="polite">
+<small id="target"></small><h2 id="diagnostic"></h2>
+<div class="box mono" id="facts"></div><p id="tip"></p>
+<div class="actions"><button id="broken">Broken API</button><button id="fixed">Correct API</button></div>
+</aside>
+</div>
+<footer>Independent illustration of examples/review.mjs using synthetic values. No requests, Vitest process or browser driver.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+let layer = 'api';
+let broken = true;
+const review = item => ({ ...item, state: 'reviewed' });
+const matches = item => item.id === 1 && item.state === 'reviewed';
+
+function render() {
+  const initial = { id: 1, state: 'pending' };
+  const expected = review(initial);
+  let item = initial;
+  let events = 0;
+  for (let i = 0; i < 2; i++) {
+    if (item.state === 'pending') events++;
+    item = review(item);
+  }
+  const response = broken ? { ...item, state: 'pending' } : item;
+  const ok = matches(response);
+  const checks = {
+    unit: [matches(expected), 'State transition', 'before     pending\nafter      ' + expected.state + '\nitem       1', 'A single call returns the reviewed state. The original item remains pending.'],
+    service: [events === 1 && matches(item), 'One event emitted', 'requests   2\nevents     ' + events + '\nstate      ' + item.state, 'The second request sees a reviewed item and emits no extra event.'],
+    api: [ok, ok ? 'Contract matched' : 'Mismatch at $.state', 'status     200 OK\nexpected   reviewed\nobserved   ' + response.state, ok ? 'Both the response status and the body now match the contract.' : 'The service returns the right state. The response serializer changes it.'],
+    ui: [null, 'Unobserved', 'session    none\nactions    0\nverdict    unknown', 'Only three layers ran here. A browser assertion needs its own session.']
+  };
+  for (const key of Object.keys(checks)) byId(key).setAttribute('aria-pressed', key === layer);
+  byId('broken').setAttribute('aria-pressed', broken);
+  byId('fixed').setAttribute('aria-pressed', !broken);
+  byId('score').textContent = Object.values(checks).filter(v => v[0]).length + ' of 3 passed';
+  byId('status').textContent = ok ? 'Pass' : 'Fail';
+  byId('status').dataset.failed = !ok;
+  const [pass, label, facts, tip] = checks[layer];
+  byId('target').textContent = (layer === 'service' ? 'integration' : layer) + ' / checklist 01';
+  byId('diagnostic').textContent = label;
+  byId('diagnostic').dataset.pass = pass;
+  byId('facts').textContent = facts;
+  byId('tip').textContent = tip;
+}
+for (const key of ['unit', 'service', 'api', 'ui']) {
+  byId(key).onclick = () => { layer = key; render(); };
+}
+for (const key of ['broken', 'fixed']) {
+  byId(key).onclick = () => { broken = key === 'broken'; layer = 'api'; render(); };
+}
+render();
+</script>
+</body>
+</html>
