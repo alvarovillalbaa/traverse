@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traverse Recorder fixture</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #172f2a; background: #f8f6f0; font: 16px/1.5 system-ui, sans-serif }
+    main { max-width: 34rem; margin: 12vh auto; padding: 1.5rem }
+    header, footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem }
+    header { font: bold .8rem/1.5 ui-monospace, monospace; letter-spacing: .07em }
+    h1 { font-size: clamp(2rem,7vw,3.3rem); line-height: 1.1; letter-spacing: -.05em; margin: 1.5rem 0 }
+    label { display: block; font-weight: 600 }
+    input, button { font: inherit; border-radius: .55rem; padding: .8rem 1rem }
+    input { width: 100%; background: white; border: 1px solid #849a91; margin: .4rem 0 1.25rem }
+    button { background: #145447; color: white; border: none; font-weight: 600; cursor: pointer }
+    button:disabled { opacity: .7 }
+    output { background: #e2e8e4; border-radius: 2rem; padding: .4em .85em; font-weight: 600 }
+    output[data-state="pending"] { background: #ffdfc5; color: #8c3709 }
+    output[data-state="reviewed"] { background: #c8edcf; color: #095237 }
+    small, p { color: #49635a }
+    p { border-top: 1px solid #bdcbc6; padding-top: 1.5rem; margin-top: 2rem }
+  </style>
+</head>
+<body>
+  <main>
+    <header><span>↗ TRAVERSE RECORDER</span><span>LOCAL DEMO</span></header>
+    <h1>Review a project</h1>
+    <label for="project">Project</label>
+    <input id="project" type="text" autocomplete="off" maxlength="96" placeholder="Use a synthetic name">
+    <footer><button type="button">Review</button><output data-testid="state">draft</output></footer>
+    <p>After you click Review, the state should change to <strong>reviewed</strong>.</p>
+    <small>Only the local test server receives your sample. Reload to reset the page.</small>
+  </main>
+  <script>
+    const button = document.querySelector('button');
+    const output = document.querySelector('output');
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const response = await fetch('/review', { method: 'POST', body: document.querySelector('input').value });
+        const state = response.ok ? (await response.json()).state : 'enter a project';
+        output.textContent = output.dataset.state = state;
+      } catch {
+        output.textContent = 'server unavailable';
+      } finally { button.disabled = false; }
+    };
+  </script>
+</body>
+</html>

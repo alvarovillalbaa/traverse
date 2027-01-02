@@ -75,7 +75,9 @@ async function start(tabId) {
   const source = safeSource(tab.url);
   const documentId = await inject(tabId);
   const id = crypto.randomUUID(), startedAt = Date.now();
-  const session = { id, title: (tab.title || 'Untitled recording').slice(0, 120), source,
+  // The v1 workflow title must survive validation even when truncation splits a surrogate pair.
+  const title = (tab.title ?? '').slice(0, 120).replace(/[\p{Cc}\p{Cs}\s]+/gu, ' ').trim() || 'Untitled recording';
+  const session = { id, title, source,
     createdAt: startedAt, startedAt, stoppedAt: null, status: 'recording',
     steps: [], reason: '', byteLength: 0, mimeType: 'video/webm' };
   await createSession(session);

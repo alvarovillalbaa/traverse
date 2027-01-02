@@ -33,8 +33,17 @@
     const labels = element.labels ? [...element.labels].map(textWithoutValues).join(" ") : "";
     return safeText(explicit || labels || (element.matches("button, [role=button]") ? textWithoutValues(element) : "") || element.getAttribute("title"), 160) || element.tagName.toLowerCase();
   }
+  // Browsers report type="submit" even for a plain standalone <button>.
+  // Preserve the omitted type, and recheck form ownership before replay.
+  function standaloneButton(element) {
+    return element instanceof HTMLButtonElement && !element.hasAttribute("type") &&
+      !element.hasAttribute("form") && !element.form && !element.closest("form");
+  }
+  function controlType(element) {
+    return standaloneButton(element) ? "" : safeText(element.type, 40).toLowerCase();
+  }
   function sensitive(element) {
-    if (!(element instanceof Element) || element.isContentEditable || forbidden.has(element.type)) return true;
+    if (!(element instanceof Element) || element.isContentEditable || forbidden.has(controlType(element))) return true;
     const attributes = ["autocomplete", "name", "id", "aria-label", "placeholder"].map(name => element.getAttribute(name) ?? "").join(" ");
     return sensitiveWords.test(attributes) || /(?:^|\s)(?:username|current-password|new-password|one-time-code|cc-[a-z-]+)(?:\s|$)/iu.test(element.autocomplete ?? "");
   }
@@ -73,10 +82,12 @@
   }
   function describe(element) {
     const selector = selectorOf(element);
-    return selector ? { selector, tag: element.tagName.toLowerCase(), type: safeText(element.type, 40).toLowerCase(), label: labelOf(element) } : null;
+    return selector ? { selector, tag: element.tagName.toLowerCase(), type: controlType(element), label: labelOf(element) } : null;
   }
   function supportedClick(element) {
-    return element.matches('button[type="button"], input[type="button"], [role="button"]') && !element.closest("a[href],[download],form") && !element.matches("input[type=submit],input[type=reset]");
+    return (standaloneButton(element) || element.matches('button[type="button"], input[type="button"], [role="button"]')) &&
+      !element.form && !element.hasAttribute("form") && !element.closest("a[href],[download],form") &&
+      !element.matches("input[type=submit],input[type=reset]");
   }
   function supportedField(element) {
     return element.matches("input,textarea,select") && !forbidden.has(element.type) && element.type !== "button" && element.type !== "select-multiple";
@@ -136,7 +147,7 @@
     try { elements = document.querySelectorAll(target.selector); } catch { throw new Error("replay_target_invalid"); }
     if (elements.length !== 1) throw new Error("replay_target_ambiguous");
     const element = elements[0];
-    if (element.tagName.toLowerCase() !== target.tag || safeText(element.type, 40).toLowerCase() !== target.type || labelOf(element) !== target.label) throw new Error("replay_target_changed");
+    if (element.tagName.toLowerCase() !== target.tag || controlType(element) !== target.type || labelOf(element) !== target.label) throw new Error("replay_target_changed");
     if (!visible(element) || element.matches(":disabled,[aria-disabled=true]") || element.readOnly || sensitive(element) || sensitiveForm(element) || element.closest("a[href],[download]")) throw new Error("replay_target_refused");
     if (step.kind === "click") {
       if (!supportedClick(element)) throw new Error("replay_click_refused");

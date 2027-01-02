@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
+import { reviewServer } from '../demo/server.mjs';
 
 const exec = promisify(execFile);
 const root = resolve(import.meta.dirname, '../..');
@@ -18,27 +18,10 @@ const extension = join(root, 'recorder/extension');
 const packageDir = name => dirname(fileURLToPath(import.meta.resolve(name + '/package.json')));
 const vitest = join(packageDir('vitest'), 'vitest.mjs');
 const recorded = 'recording-only-canary', synthetic = 'synthetic-project';
-let mode = 'capture', submissions = 0;
-const pageTitle = 'Traverse Recorder fixture ' + process.pid;
-const server = createServer((req, res) => {
-  if (req.method === 'POST' && req.url === '/review') {
-    submissions++;
-    res.writeHead(204).end();
-    return;
-  }
-  if (req.url !== '/' || req.method !== 'GET') return res.writeHead(404).end();
-  res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
-  res.end(`<!doctype html><title>${pageTitle}</title>
-    <label>Project<input id="project" type="text"></label>
-    <button type="button">Review</button><output data-testid="state">draft</output>
-    <script>
-      document.querySelector('button').onclick = async () => {
-        if (document.querySelector('input').value !== "${mode === 'capture' ? recorded : synthetic}") return;
-        await fetch('/review', {method:'POST'});
-        document.querySelector('output').textContent = "${mode === 'fixed' ? 'reviewed' : 'pending'}";
-      };
-    </script>`);
-});
+let mode = 'capture';
+const submissions = [];
+const pageTitle = 'Traverse Recorder fixture';
+const server = reviewServer(() => mode !== 'fixed', project => submissions.push(project));
 
 async function until(read, message) {
   const end = Date.now() + 10_000;
@@ -140,7 +123,7 @@ async function capture(context, origin) {
   await fixture.keyboard.type(recorded, { delay: 20 });
   await fixture.getByRole('button', { name: 'Review' }).click();
   await fixture.getByText('pending', { exact: true }).waitFor();
-  assert.equal(submissions, 1);
+  assert.deepEqual(submissions, [recorded]);
   await stop.click();
   const review = await until(() => context.pages().find(p => p.url().startsWith(`chrome-extension://${id}/workspace.html?`)),
     'No workspace opened after recording');
@@ -155,6 +138,12 @@ async function capture(context, origin) {
   assert.equal(workflow.format, 'tracelet');
   assert.equal(workflow.version, 1);
   assert.deepEqual(workflow.steps.map(s => s.kind), ['field', 'click']);
+  await review.locator('#session-title').fill('Review from capture');
+  assert(await review.locator('#create-regression').isDisabled());
+  await review.locator('#save').click();
+  await review.getByText('Changes saved on this device.', { exact: true }).waitFor();
+  await review.reload();
+  await review.getByRole('heading', { name: 'Review from capture', exact: true }).waitFor();
   await review.locator('#create-regression').click();
   assert.equal(await review.locator('#action-1-value').inputValue(), 'Project');
   assert.equal(await review.locator('#action-2-value').inputValue(), 'Review');
@@ -174,7 +163,7 @@ async function capture(context, origin) {
   await approve.check();
   const source = await download(review, '#download-regression');
   assert.equal(source, await review.locator('#regression-source').textContent());
-  for (const privateText of [recorded, synthetic, origin, pageTitle]) assert(!source.includes(privateText));
+  for (const privateText of [recorded, synthetic, origin, pageTitle, 'Review from capture']) assert(!source.includes(privateText));
   assert.match(source, /TRAVERSE_FIELD_1\b/);
   await review.locator('#close-regression').click();
   // Importing the v1 JSON restores authoring without executing any steps.
@@ -189,17 +178,30 @@ async function capture(context, origin) {
   await review.locator('#preview-regression').click();
   assert.equal(await review.locator('#regression-source').textContent(), source);
   assert(!await approve.isChecked(), 'Approval leaked across workflows');
-  assert.equal(submissions, 1);
+  await approve.check();
+  const second = await context.newPage();
+  await second.goto(review.url());
+  await second.locator('#session-title').fill('Changed in another window');
+  await second.locator('#save').click();
+  await second.getByText('Changes saved on this device.', { exact: true }).waitFor();
+  await second.close();
+  await save.click();
+  await review.getByText(/saved steps changed in another window/).waitFor();
+  assert(await save.isDisabled(), 'The older editor must not export a stale test');
+  assert.deepEqual(submissions, [recorded]);
   assert.deepEqual(errors, []);
+  console.log('Verified video, saved steps, review, approval reset, download, v1 import and stale revision rejection');
   return source;
 }
 
 async function runGenerated(cwd, origin, variant) {
   mode = variant;
-  submissions = 0;
-  const broken = mode === 'broken';
+  submissions.length = 0;
+  const broken = mode !== 'fixed';
+  const focused = mode === 'api-only';
   const report = join(cwd, variant + '.json');
-  const args = [vitest, 'run', 'recorded.test.ts', '--reporter=json', '--outputFile=' + report];
+  const files = focused ? ['layers.test.ts', '-t', '\\[api\\]$'] : ['layers.test.ts', 'recorded.test.ts'];
+  const args = [vitest, 'run', ...files, '--reporter=json', '--outputFile=' + report];
   try {
     await exec(process.execPath, args, { cwd, timeout: 60_000,
       env: { ...process.env, TRAVERSE_BASE_URL: origin, TRAVERSE_FIELD_1: synthetic } });
@@ -208,12 +210,20 @@ async function runGenerated(cwd, origin, variant) {
     if (!broken || error.code !== 1) throw error;
   }
   const result = JSON.parse(await readFile(report, 'utf8'));
-  assert.equal(result.numTotalTests, 1, JSON.stringify(result.testResults));
-  const test = result.testResults[0].assertionResults[0];
-  assert.equal(test.status, broken ? 'failed' : 'passed');
-  if (broken) assert.match(test.failureMessages.join(' '), /\bassertion_failed\b/);
-  assert.equal(submissions, 1, 'Expected one click with the synthetic field value');
-  console.log(variant + ': ' + (broken ? 'assertion_failed (expected)' : 'passed'));
+  const executed = result.testResults.flatMap(file => file.assertionResults)
+    .filter(test => test.status === 'passed' || test.status === 'failed');
+  const layers = focused ? ['api'] : ['unit', 'integration', 'api', 'ui'];
+  assert.equal(executed.length, layers.length, JSON.stringify(result.testResults));
+  for (const layer of layers) {
+    const test = executed.find(item => item.title === 'Review the project [' + layer + ']');
+    assert(test, 'Missing ' + layer);
+    const fails = broken && ['api', 'ui'].includes(layer);
+    assert.equal(test.status, fails ? 'failed' : 'passed', JSON.stringify(test));
+    if (fails) assert.match(test.failureMessages.join(' '), /\bassertion_failed\b/);
+    console.log(variant + ' [' + layer + '] ' + (fails ? 'assertion_failed (expected)' : 'passed'));
+  }
+  // The exact field typed during capture must never be reused by the test.
+  assert.deepEqual(submissions.sort(), focused ? ['"demo"'] : ['"demo"', synthetic]);
 }
 
 assert(process.platform === 'linux' && process.env.DISPLAY, 'Use an isolated Linux Xvfb display');
@@ -240,7 +250,11 @@ try {
   await symlink(root, join(modules, '@alvarovillalbaa/traverse'));
   await writeFile(join(cwd, 'package.json'), '{"type":"module","private":true}');
   await writeFile(join(cwd, 'recorded.test.ts'), source);
+  for (const file of ['checklist.ts', 'layers.test.ts']) {
+    await copyFile(join(root, 'recorder/demo', file), join(cwd, file));
+  }
   await runGenerated(cwd, origin, 'broken');
+  await runGenerated(cwd, origin, 'api-only');
   await runGenerated(cwd, origin, 'fixed');
 } finally {
   server.close();
