@@ -1,5 +1,21 @@
 # Runtime and adapter contract
 
+## Recorder boundary · 2 January 2027
+
+The [extension](../recorder/README.md) is a separate, private package outside
+the library's distribution. The toolbar grants access to the active tab. The
+service worker binds trusted events to a document and session. The offscreen
+document writes video chunks to IndexedDB. Manual replay rechecks the binding
+and requires approval for each action.
+
+The [generator](../recorder/extension/lib/regression.mjs) validates the v1
+workflow, binds edits by ordered step ID and emits only exact Traverse operations.
+The editor invalidates approval on edits and rechecks the saved revision before
+download. The resulting Vitest test owns its Chromium instance. Traverse owns
+the fresh context. Neither runtime reads the recording or its original URL.
+Stored tasks, downloaded test source and verified in-memory agent replay have
+separate lifetimes. No new runtime or network dependency enters the core.
+
 ## Cross-layer extension · 26 December 2026
 
 `defineBehavior` registers each layer as a separate consumer test. Each test

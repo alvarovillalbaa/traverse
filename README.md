@@ -9,6 +9,20 @@ memory, check a service or HTTP response, or drive a browser. Use ordinary
 assertions and one shared contract. Vitest owns the tests. The same operations
 also work in a Node script, with no model or browser required for non-UI checks.
 
+## Record a bug and keep the regression
+
+[Traverse Recorder](recorder/README.md) is the optional local Chrome extension
+formerly called Tracelet. Record a tab or import a Tracelet v1 workflow, review
+the exact locators and supply an expected result. Preview and download an
+ordinary Vitest test. Run it against a disposable local fixture without the
+extension. Field inputs come from synthetic test data you supply at run time.
+
+The [guided demo](recorder/README.md#reproduce-a-serializer-bug) pairs the
+downloaded test with three independent checks. Reproduce the broken response
+in a browser, narrow it to one HTTP assertion, then verify the fix across all
+four layers. Use a source checkout for this workflow. The earlier browser
+candidate predates the cross-layer API.
+
 ## Try a regression in under a minute
 
 From this source checkout with Node.js 24+, run the [checklist demo](examples/review.mjs).
