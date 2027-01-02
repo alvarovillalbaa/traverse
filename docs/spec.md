@@ -1,5 +1,14 @@
 # Traverse: owning product contract
 
+## Traverse Recorder · 2 January 2027
+
+The optional [Chrome extension](../recorder/README.md) owns local tab capture,
+Tracelet v1 workflow review and the preview of a standalone TypeScript test.
+The reviewer chooses locators and a deterministic outcome before export. The
+test runs in the consumer's Vitest environment with explicitly supplied local
+test data. The extension cannot run generated code or register a replay hit.
+Authored unit, integration and API checks remain independent.
+
 ## Cross-layer source preview · 26 December 2026
 
 Support a single behavior at the function, service, API and UI layers.
