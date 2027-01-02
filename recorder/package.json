@@ -1,0 +1,14 @@
+{
+  "name": "traverse-recorder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Record a tab locally, review the steps and export a Traverse regression test for Vitest.",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --experimental-vm-modules --test tests/*.test.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}
